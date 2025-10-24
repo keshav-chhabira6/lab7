@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Smart Web Calculator</title>
+<style>
+  body {
+    background: linear-gradient(135deg, #a0c4ff, #bdb2ff);
+    font-family: 'Poppins', sans-serif;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+  }
+  .calculator {
+    background: #fff;
+    border-radius: 16px;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+    width: 340px;
+    padding: 20px;
+    position: relative;
+  }
+  .menu {
+    position: absolute;
+    top: 10px;
+    right: 15px;
+    font-size: 24px;
+    cursor: pointer;
+  }
+  .submenu {
+    display: none;
+    position: absolute;
+    top: 40px;
+    right: 15px;
+    background: #fff;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    box-shadow: 0 4px 8px rgba(0,0,0,0.15);
+    z-index: 10;
+  }
+  .submenu button {
+    display: block;
+    width: 180px;
+    padding: 10px;
+    border: none;
+    background: none;
+    text-align: left;
+    cursor: pointer;
+  }
+  .submenu button:hover {
+    background: #f0f0f0;
+  }
+  input {
+    width: 100%;
+    height: 60px;
+    font-size: 24px;
+    text-align: right;
+    border: none;
+    outline: none;
+    background: #f9f9f9;
+    border-radius: 8px;
+    padding-right: 10px;
+    margin-bottom: 10px;
+  }
+  .buttons {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+  }
+  button {
+    height: 50px;
+    font-size: 18px;
+    border: none;
+    border-radius: 8px;
+    background: #e3e3e3;
+    cursor: pointer;
+  }
+  button:hover {
+    background: #d3d3d3;
+  }
+  .equal {
+    background: #4CAF50;
+    color: white;
+  }
+  .extra-panel {
+    margin-top: 15px;
+    padding: 10px;
+    border-top: 1px solid #ddd;
+    display: none;
+    background: #fafafa;
+    border-radius: 8px;
+  }
+  select, .extra-panel input {
+    width: 100%;
+    padding: 8px;
+    margin: 5px 0;
+    border-radius: 6px;
+    border: 1px solid #ccc;
+  }
+</style>
+</head>
+<body>
+
+<div class="calculator">
+  <div class="menu">⋮</div>
+  <div class="submenu" id="submenu">
+    <button id="scientificBtn">Scientific Mode</button>
+    <button id="unitBtn">Unit Conversion</button>
+    <button id="currencyBtn">Currency Conversion</button>
+  </div>
+
+  <input type="text" id="display" readonly>
+
+  <div class="buttons" id="buttonGrid">
+    <button onclick="appendValue('7')">7</button>
+    <button onclick="appendValue('8')">8</button>
+    <button onclick="appendValue('9')">9</button>
+    <button onclick="appendValue('/')">÷</button>
+
+    <button onclick="appendValue('4')">4</button>
+    <button onclick="appendValue('5')">5</button>
+    <button onclick="appendValue('6')">6</button>
+    <button onclick="appendValue('*')">×</button>
+
+    <button onclick="appendValue('1')">1</button>
+    <button onclick="appendValue('2')">2</button>
+    <button onclick="appendValue('3')">3</button>
+    <button onclick="appendValue('-')">−</button>
+
+    <button onclick="appendValue('0')">0</button>
+    <button onclick="appendValue('.')">.</button>
+    <button onclick="calculate()" class="equal">=</button>
+    <button onclick="appendValue('+')">+</button>
+
+    <button onclick="clearDisplay()">C</button>
+  </div>
+
+  <!-- Extra panel for scientific/unit/currency -->
+  <div class="extra-panel" id="extraPanel"></div>
+</div>
+
+<script>
+  const display = document.getElementById('display');
+  const submenu = document.getElementById('submenu');
+  const extraPanel = document.getElementById('extraPanel');
+
+  // Toggle menu
+  document.querySelector('.menu').addEventListener('click', () => {
+    submenu.style.display = submenu.style.display === 'block' ? 'none' : 'block';
+  });
+
+  function appendValue(value) { display.value += value; }
+  function clearDisplay() { display.value = ''; }
+  function calculate() {
+    try { display.value = eval(display.value); }
+    catch { display.value = 'Error'; }
+  }
+
+  // Helper to show the extra panel
+  function showPanel(html) {
+    extraPanel.innerHTML = html;
+    extraPanel.style.display = 'block';
+    submenu.style.display = 'none';
+  }
+
+  // --- Scientific Mode ---
+  document.getElementById('scientificBtn').addEventListener('click', () => {
+    showPanel(`
+      <h4>Scientific Calculator</h4>
+      <select id="sciOp">
+        <option value="sqrt">Square Root</option>
+        <option value="pow">Power</option>
+        <option value="sin">Sine</option>
+        <option value="cos">Cosine</option>
+        <option value="tan">Tangent</option>
+      </select>
+      <input type="number" id="num1" placeholder="Enter number">
+      <input type="number" id="num2" placeholder="Enter exponent (for Power)" style="display:none;">
+      <button onclick="performScientific()">Compute</button>
+    `);
+    document.getElementById('sciOp').addEventListener('change', (e) => {
+      document.getElementById('num2').style.display = e.target.value === 'pow' ? 'block' : 'none';
+    });
+  });
+
+  function performScientific() {
+    let op = document.getElementById('sciOp').value;
+    let x = parseFloat(document.getElementById('num1').value);
+    let y = parseFloat(document.getElementById('num2').value);
+    let res = 0;
+
+    if (isNaN(x)) { display.value = 'Invalid Input'; return; }
+
+    switch(op) {
+      case 'sqrt': res = Math.sqrt(x); break;
+      case 'pow': res = Math.pow(x, y); break;
+      case 'sin': res = Math.sin(x * Math.PI / 180); break;
+      case 'cos': res = Math.cos(x * Math.PI / 180); break;
+      case 'tan': res = Math.tan(x * Math.PI / 180); break;
+    }
+    display.value = res.toFixed(4);
+  }
+
+  // --- Unit Conversion ---
+  document.getElementById('unitBtn').addEventListener('click', () => {
+    showPanel(`
+      <h4>Unit Conversion</h4>
+      <select id="unitType">
+        <option value="length">Length (m ↔ ft)</option>
+        <option value="weight">Weight (kg ↔ lb)</option>
+        <option value="temp">Temperature (°C ↔ °F)</option>
+      </select>
+      <input type="number" id="unitInput" placeholder="Enter value">
+      <button onclick="performUnit()">Convert</button>
+    `);
+  });
+
+  function performUnit() {
+    let type = document.getElementById('unitType').value;
+    let val = parseFloat(document.getElementById('unitInput').value);
+    if (isNaN(val)) { display.value = 'Invalid'; return; }
+
+    switch(type) {
+      case 'length':
+        display.value = `${val} m = ${(val * 3.28084).toFixed(2)} ft`;
+        break;
+      case 'weight':
+        display.value = `${val} kg = ${(val * 2.20462).toFixed(2)} lb`;
+        break;
+      case 'temp':
+        display.value = `${val}°C = ${(val * 9/5 + 32).toFixed(2)}°F`;
+        break;
+    }
+  }
+
+  // --- Currency Conversion ---
+  document.getElementById('currencyBtn').addEventListener('click', () => {
+    showPanel(`
+      <h4>Currency Conversion</h4>
+      <label>USD to PKR (1 USD = 280 PKR)</label>
+      <input type="number" id="usdInput" placeholder="Enter USD amount">
+      <button onclick="performCurrency()">Convert</button>
+    `);
+  });
+
+  function performCurrency() {
+    let usd = parseFloat(document.getElementById('usdInput').value);
+    let rate = 280;
+    if (isNaN(usd)) { display.value = 'Invalid'; return; }
+    display.value = `${usd} USD = ${(usd * rate).toFixed(2)} PKR`;
+  }
+</script>
+
+</body>
+</html>
